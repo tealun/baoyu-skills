@@ -5,43 +5,13 @@ description: First-time setup flow for baoyu-article-illustrator preferences
 
 # First-Time Setup
 
-## Overview
+When no EXTEND.md is found, run this setup.
 
-When no EXTEND.md is found, guide user through preference setup.
-
-**⛔ BLOCKING OPERATION**: This setup MUST complete before ANY other workflow steps. Do NOT:
-- Ask about reference images
-- Ask about content/article
-- Ask about type or style preferences
-- Proceed to content analysis
-
-ONLY ask the questions in this setup flow, save EXTEND.md, then continue.
-
-## Setup Flow
-
-```
-No EXTEND.md found
-        │
-        ▼
-┌─────────────────────┐
-│ AskUserQuestion     │
-│ (all questions)     │
-└─────────────────────┘
-        │
-        ▼
-┌─────────────────────┐
-│ Create EXTEND.md    │
-└─────────────────────┘
-        │
-        ▼
-    Continue to Step 1
-```
+**⛔ BLOCKING**: complete it before ANY other workflow step — do not ask about reference images, content, or type/style, and do not start content analysis. Ask only these questions, save EXTEND.md, then continue.
 
 ## Questions
 
-**Language**: Use user's input language or preferred language for all questions. Do not always use English.
-
-Use single AskUserQuestion with multiple questions (AskUserQuestion auto-adds "Other" option):
+Ask in the user's input or preferred language (not always English), in a single AskUserQuestion with all questions (it auto-adds "Other"):
 
 ### Question 1: Watermark
 
@@ -61,15 +31,33 @@ Position defaults to bottom-right.
 header: "Style"
 question: "Default illustration style preference? Or type another style name or your custom style"
 options:
-  - label: "None (Recommended)"
-    description: "Auto-select based on content analysis"
+  - label: "sketch-notes (Recommended)"
+    description: "Warm cream paper, black hand-drawn lines, soft pastel blocks — educational infographic feel. Great default for most articles."
+  - label: "None"
+    description: "Auto-select based on content analysis (falls back to sketch-notes when no strong signal)"
   - label: "notion"
     description: "Minimalist hand-drawn line art"
   - label: "warm"
     description: "Friendly, approachable, personal"
 ```
 
-### Question 3: Save Location
+### Question 3: Output Directory
+
+```
+header: "Output Directory"
+question: "Where to save generated illustrations when illustrating a file?"
+options:
+  - label: "imgs-subdir (Recommended)"
+    description: "{article-dir}/imgs/ — images in a subdirectory next to the article"
+  - label: "same-dir"
+    description: "{article-dir}/ — images alongside the article file"
+  - label: "illustrations-subdir"
+    description: "{article-dir}/illustrations/ — separate illustrations subdirectory"
+  - label: "independent"
+    description: "illustrations/{topic-slug}/ — standalone directory in cwd"
+```
+
+### Question 4: Save Location
 
 ```
 header: "Save"
@@ -108,14 +96,14 @@ watermark:
 preferred_style:
   name: [selected style or null]
   description: ""
+default_output_dir: imgs-subdir  # same-dir | imgs-subdir | illustrations-subdir | independent
 language: null
+preferred_image_backend: auto
+generation_batch_size: 4
 custom_styles: []
 ---
 ```
 
-## Modifying Preferences Later
+`preferred_image_backend: auto` and `generation_batch_size: 4` are baked-in defaults — setup does not ask about them. The current request may override the batch size for one run.
 
-Users can edit EXTEND.md directly or run setup again:
-- Delete EXTEND.md to trigger setup
-- Edit YAML frontmatter for quick changes
-- Full schema: `config/preferences-schema.md`
+Later changes: `## Changing Preferences` in `SKILL.md`; full schema: `preferences-schema.md`.

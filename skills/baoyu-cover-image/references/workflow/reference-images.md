@@ -1,7 +1,5 @@
 # Reference Image Handling
 
-Guide for processing user-provided reference images in cover generation.
-
 ## Input Detection
 
 | Input Type | Action |
@@ -16,23 +14,30 @@ Guide for processing user-provided reference images in cover generation.
 
 **If user provides file path**:
 1. Copy to `refs/ref-NN-{slug}.{ext}` (NN = 01, 02, ...)
-2. Create description: `refs/ref-NN-{slug}.md`
-3. Verify files exist before proceeding
+2. **Only** create description file `refs/ref-NN-{slug}.md` when model does NOT support `--ref` (see below)
+3. Verify image file exists before proceeding
 
-**Description File Format**:
+**When to create description file**:
+
+| Situation | Action |
+|-----------|--------|
+| Model supports `--ref` (Google, OpenAI, OpenRouter, Replicate, Seedream 4.0+) | Copy image only. **No description file needed.** Pass via `--ref` at generation. |
+| Model does NOT support `--ref` (Jimeng, Seedream 3.0) | Copy image + create description file. Embed description in prompt text. |
+
+**Description File Format** (only when needed):
 ```yaml
 ---
 ref_id: NN
 filename: ref-NN-{slug}.{ext}
 usage: direct | style | palette
 ---
-[User's description or auto-generated description]
+[Character or style description to embed in prompt]
 ```
 
 | Usage | When to Use |
 |-------|-------------|
-| `direct` | Reference matches desired output closely |
-| `style` | Extract visual style characteristics only |
+| `direct` | Model sees reference image directly; required if people must appear in output |
+| `style` | Extract visual style only (not for people who must appear) |
 | `palette` | Extract color scheme only |
 
 ## Verbal Extraction (No File)
@@ -43,9 +48,9 @@ When user can't provide file path:
 3. DO NOT add `references` to prompt frontmatter
 4. Append extracted style/colors directly to prompt text
 
-## Deep Analysis ⚠️ CRITICAL
+## Deep Analysis ⚠️
 
-References are high-priority inputs. Extract **specific, concrete, reproducible** elements:
+Extract **specific, concrete, reproducible** elements:
 
 | Analysis | Description | Example (good vs bad) |
 |----------|-------------|----------------------|
@@ -54,10 +59,25 @@ References are high-priority inputs. Extract **specific, concrete, reproducible*
 | **Color palette** | Exact hex values for key colors | Good: "#2D4A3E dark teal, #F5F0E0 cream" / Bad: "Dark and light colors" |
 | **Layout structure** | Specific spatial arrangement | Good: "Bottom 30% dark banner with branding" / Bad: "Has a banner" |
 | **Typography** | Font style, weight, spacing, case | Good: "Uppercase, wide letter-spacing" / Bad: "Has text" |
+| **Rendering** | Line quality, texture, depth treatment | Good: "Topographic contour lines as background texture" / Bad: "Clean style" |
+| **Elements** | Icon vocabulary, decorative motifs | Good: "Geometric intersecting line ornaments at corners" / Bad: "Has decorations" |
 | **Content/subject** | What the reference depicts | Factual description |
 | **Usage recommendation** | `direct` / `style` / `palette` | Based on analysis |
 
-**Output format**: List each element as bullet that can be copy-pasted into prompt as mandatory instruction.
+**Output format**: each element as a bullet that can be copy-pasted into the prompt as a mandatory instruction prefixed with "MUST" or "REQUIRED".
+
+### Character Analysis ⚠️ If Reference Contains People
+
+Use `usage: direct` so the model sees the reference image, and also describe per character: **appearance**, **pose**, **clothing** → with **transformation rules** (stylize to match rendering).
+
+| Extract | Good | Bad |
+|---------|------|-----|
+| Appearance | "Woman: long wavy blonde hair, friendly smile" | "A woman" |
+| Pose | "Standing, facing camera, confident posture" | "Standing" |
+| Clothing | "Dark T-shirt, business casual" | "Formal" |
+| Transform | "Flat-vector cartoon, keep hair color & clothing" | "Make cartoon" |
+
+Output each character as a MUST/REQUIRED prompt instruction.
 
 ## Verification Output
 
@@ -78,7 +98,7 @@ Reference Style Extracted (no file):
 
 ## Priority Rules
 
-When user provides references, they are **HIGH PRIORITY**:
+References are **HIGH PRIORITY** inputs:
 
 - **References override defaults**: If reference conflicts with preferred palette/rendering, reference takes precedence
 - **Concrete > abstract**: Extract specific elements — not vague "clean style"

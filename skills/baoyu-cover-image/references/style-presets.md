@@ -23,11 +23,12 @@
 | `vintage` | `retro` | `hand-drawn` |
 | `warm` | `warm` | `hand-drawn` |
 | `warm-flat` | `warm` | `flat-vector` |
+| `hand-drawn-edu` | `macaron` | `hand-drawn` |
 | `watercolor` | `earth` | `painterly` |
+| `poster-art` | `retro` | `screen-print` |
+| `mondo` | `mono` | `screen-print` |
+| `art-deco` | `elegant` | `screen-print` |
+| `propaganda` | `vivid` | `screen-print` |
+| `cinematic` | `duotone` | `screen-print` |
 
-## Override Examples
-
-- `--style blueprint --rendering hand-drawn` = cool palette with hand-drawn rendering
-- `--style elegant --palette warm` = warm palette with hand-drawn rendering
-
-Explicit `--palette`/`--rendering` flags always override preset values.
+Explicit `--palette`/`--rendering` flags always override preset values (e.g., `--style blueprint --rendering hand-drawn` = cool palette + hand-drawn).

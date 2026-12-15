@@ -1,15 +1,23 @@
 ---
 name: baoyu-compress-image
 description: Compresses images to WebP (default) or PNG with automatic tool selection. Use when user asks to "compress image", "optimize image", "convert to webp", or reduce image file size.
+version: 1.56.1
+metadata:
+  openclaw:
+    homepage: https://github.com/JimLiu/baoyu-skills#baoyu-compress-image
+    requires:
+      anyBins:
+        - bun
+        - npx
 ---
 
 # Image Compressor
 
-Compresses images using best available tool (sips → cwebp → ImageMagick → Sharp).
+Tool auto-selection order: sips → cwebp → ImageMagick → Sharp.
 
 ## Script Directory
 
-Scripts in `scripts/` subdirectory. Replace `${SKILL_DIR}` with this SKILL.md's directory path.
+`{baseDir}` = this SKILL.md's directory. Resolve `${BUN_X}`: `bun` if installed; else `npx -y bun`; else suggest installing bun. Replace `{baseDir}` and `${BUN_X}` with actual values.
 
 | Script | Purpose |
 |--------|---------|
@@ -17,39 +25,26 @@ Scripts in `scripts/` subdirectory. Replace `${SKILL_DIR}` with this SKILL.md's 
 
 ## Preferences (EXTEND.md)
 
-Use Bash to check EXTEND.md existence (priority order):
+First found wins:
 
-```bash
-# Check project-level first
-test -f .baoyu-skills/baoyu-compress-image/EXTEND.md && echo "project"
+| Priority | Path | Scope |
+|----------|------|-------|
+| 1 | `.baoyu-skills/baoyu-compress-image/EXTEND.md` | Project |
+| 2 | `${XDG_CONFIG_HOME:-$HOME/.config}/baoyu-skills/baoyu-compress-image/EXTEND.md` | XDG |
+| 3 | `$HOME/.baoyu-skills/baoyu-compress-image/EXTEND.md` | User home |
 
-# Then user-level (cross-platform: $HOME works on macOS/Linux/WSL)
-test -f "$HOME/.baoyu-skills/baoyu-compress-image/EXTEND.md" && echo "user"
-```
-
-┌────────────────────────────────────────────────────────┬───────────────────┐
-│                          Path                          │     Location      │
-├────────────────────────────────────────────────────────┼───────────────────┤
-│ .baoyu-skills/baoyu-compress-image/EXTEND.md           │ Project directory │
-├────────────────────────────────────────────────────────┼───────────────────┤
-│ $HOME/.baoyu-skills/baoyu-compress-image/EXTEND.md     │ User home         │
-└────────────────────────────────────────────────────────┴───────────────────┘
-
-┌───────────┬───────────────────────────────────────────────────────────────────────────┐
-│  Result   │                                  Action                                   │
-├───────────┼───────────────────────────────────────────────────────────────────────────┤
-│ Found     │ Read, parse, apply settings                                               │
-├───────────┼───────────────────────────────────────────────────────────────────────────┤
-│ Not found │ Use defaults                                                              │
-└───────────┴───────────────────────────────────────────────────────────────────────────┘
-
-**EXTEND.md Supports**: Default format | Default quality | Keep original preference
+If none found, use defaults. **EXTEND.md supports**: default format, default quality, keep-original preference.
 
 ## Usage
 
 ```bash
-npx -y bun ${SKILL_DIR}/scripts/main.ts <input> [options]
+${BUN_X} {baseDir}/scripts/main.ts <input> [options]
+${BUN_X} {baseDir}/scripts/main.ts image.png                    # → WebP, replaces original
+${BUN_X} {baseDir}/scripts/main.ts image.png -f png --keep      # keep PNG format and original
+${BUN_X} {baseDir}/scripts/main.ts ./images/ -r -q 75           # directory, recursive
 ```
+
+Output: `image.png → image.webp (245KB → 89KB, 64% reduction)`
 
 ## Options
 
@@ -62,27 +57,6 @@ npx -y bun ${SKILL_DIR}/scripts/main.ts <input> [options]
 | `--keep` | `-k` | Keep original | false |
 | `--recursive` | `-r` | Process subdirs | false |
 | `--json` | | JSON output | false |
-
-## Examples
-
-```bash
-# Single file → WebP (replaces original)
-npx -y bun ${SKILL_DIR}/scripts/main.ts image.png
-
-# Keep PNG format
-npx -y bun ${SKILL_DIR}/scripts/main.ts image.png -f png --keep
-
-# Directory recursive
-npx -y bun ${SKILL_DIR}/scripts/main.ts ./images/ -r -q 75
-
-# JSON output
-npx -y bun ${SKILL_DIR}/scripts/main.ts image.png --json
-```
-
-**Output**:
-```
-image.png → image.webp (245KB → 89KB, 64% reduction)
-```
 
 ## Extension Support
 

@@ -83,6 +83,10 @@ out
 .nuxt
 dist
 
+# Shared package builds are published to npm.
+!packages/*/dist/
+!packages/*/dist/**
+
 # Gatsby files
 .cache/
 # Comment in the public line in if your project uses Gatsby and not Next.js
@@ -152,6 +156,9 @@ slide-deck/
 infographic/
 illustrations/
 comic/
+translate/
+posts/
+diagram/
 ### IntelliJ IDEA ###
 .idea
 *.iws
@@ -159,3 +166,13 @@ comic/
 *.ipr
 
 .claude/skills/baoyu-skill-evolution
+# ClawHub local state (current and legacy directory names from the official CLI)
+.clawhub/
+.clawdhub/
+.release-artifacts/
+.worktrees/
+youtube-transcript/
+.omx/
+.codex-tmp/
+outputs/
+wechat/

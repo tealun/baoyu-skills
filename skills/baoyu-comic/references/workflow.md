@@ -1,53 +1,27 @@
 # Complete Workflow
 
-Full workflow for generating knowledge comics.
-
-## Progress Checklist
-
-Copy and track progress:
-
-```
-Comic Progress:
-- [ ] Step 1: Setup & Analyze
-  - [ ] 1.1 Load preferences
-  - [ ] 1.2 Analyze content
-  - [ ] 1.3 Check existing ⚠️ REQUIRED
-- [ ] Step 2: Confirmation 1 - Style & options ⚠️ REQUIRED
-- [ ] Step 3: Generate storyboard + characters
-- [ ] Step 4: Review outline (conditional)
-- [ ] Step 5: Generate prompts
-- [ ] Step 6: Review prompts (conditional)
-- [ ] Step 7: Generate images
-- [ ] Step 8: Merge to PDF
-- [ ] Step 9: Completion report
-```
-
-## Flow Diagram
-
-```
-Input → Preferences → Analyze → [Check Existing?] → [Confirm 1: Style + Reviews] → Storyboard → [Review Outline?] → Prompts → [Review Prompts?] → Images → PDF → Complete
-```
-
----
+Progress checklist: see SKILL.md `## Workflow`.
 
 ## Step 1: Setup & Analyze
 
 ### 1.1 Load Preferences (EXTEND.md)
 
-Use Bash to check EXTEND.md existence (priority order):
+Check EXTEND.md existence (priority order):
 
 ```bash
-# Check project-level first
+# macOS, Linux, WSL, Git Bash
 test -f .baoyu-skills/baoyu-comic/EXTEND.md && echo "project"
-
-# Then user-level (cross-platform: $HOME works on macOS/Linux/WSL)
+test -f "${XDG_CONFIG_HOME:-$HOME/.config}/baoyu-skills/baoyu-comic/EXTEND.md" && echo "xdg"
 test -f "$HOME/.baoyu-skills/baoyu-comic/EXTEND.md" && echo "user"
 ```
 
-| Path | Location |
-|------|----------|
-| `.baoyu-skills/baoyu-comic/EXTEND.md` | Project directory |
-| `$HOME/.baoyu-skills/baoyu-comic/EXTEND.md` | User home |
+```powershell
+# PowerShell (Windows)
+if (Test-Path .baoyu-skills/baoyu-comic/EXTEND.md) { "project" }
+$xdg = if ($env:XDG_CONFIG_HOME) { $env:XDG_CONFIG_HOME } else { "$HOME/.config" }
+if (Test-Path "$xdg/baoyu-skills/baoyu-comic/EXTEND.md") { "xdg" }
+if (Test-Path "$HOME/.baoyu-skills/baoyu-comic/EXTEND.md") { "user" }
+```
 
 **When EXTEND.md Found** → Read, parse, **output summary to user**:
 
@@ -61,7 +35,7 @@ test -f "$HOME/.baoyu-skills/baoyu-comic/EXTEND.md" && echo "user"
 └─ Character presets: [count] defined
 ```
 
-**MUST output this summary** so user knows their current configuration. Do not skip or silently load.
+**MUST output this summary** — do not load silently.
 
 **When EXTEND.md Not Found** → First-time setup:
 
@@ -70,17 +44,12 @@ test -f "$HOME/.baoyu-skills/baoyu-comic/EXTEND.md" && echo "user"
 3. Create EXTEND.md at user-chosen location
 4. Confirm: "✓ Preferences saved to [path]"
 
-**EXTEND.md Supports**: Watermark | Preferred art/tone/layout | Custom style definitions | Character presets | Language preference
-
 Schema: `config/preferences-schema.md`
 
-**Important**: Once EXTEND.md exists, watermark, language, and style defaults are NOT asked again in Confirmation 1 or 2. These are session-persistent settings.
+Once EXTEND.md exists, watermark, language, and style defaults are NOT asked again in Confirmation 1 or 2.
 
 ### 1.2 Analyze Content → `analysis.md`
 
-Read source content, save it if needed, and perform deep analysis.
-
-**Actions**:
 1. **Save source content** (if not already a file):
    - If user provides a file path: use as-is
    - If user pastes content: save to `source.md` in target directory
@@ -107,9 +76,7 @@ Read source content, save it if needed, and perform deep analysis.
 
 ### 1.3 Check Existing Content ⚠️ REQUIRED
 
-**MUST execute before proceeding to Step 2.**
-
-Use Bash to check if output directory exists:
+**MUST execute before Step 2.** Check whether the output directory exists:
 
 ```bash
 test -d "comic/{topic-slug}" && echo "exists"
@@ -131,7 +98,7 @@ options:
     description: "Cancel, keep existing content unchanged"
 ```
 
-Save result and handle accordingly:
+Handle the answer:
 - **Regenerate storyboard**: Skip to Step 3, preserve `prompts/` and images
 - **Regenerate images**: Skip to Step 7, use existing prompts
 - **Backup and regenerate**: Move directory, start fresh from Step 2
@@ -141,9 +108,7 @@ Save result and handle accordingly:
 
 ## Step 2: Confirmation 1 - Style & Options ⚠️
 
-**Purpose**: Select visual style + decide whether to review outline before generation. **Do NOT skip.**
-
-**Note**: Watermark and language already configured in EXTEND.md (Step 1).
+Select visual style + decide on review gates. **Do NOT skip.** Watermark and language come from EXTEND.md (Step 1).
 
 **Display summary**:
 - Content type + topic identified
@@ -243,8 +208,6 @@ options:
 
 ## Step 3: Generate Storyboard + Characters
 
-Create storyboard and character definitions using the confirmed style from Step 2.
-
 **Loading Style References**:
 - Art style: `art-styles/{art}.md`
 - Tone: `tones/{tone}.md`
@@ -271,23 +234,19 @@ Create storyboard and character definitions using the confirmed style from Step 
 | Role | Character | Visual Description |
 |------|-----------|-------------------|
 | Student | 大雄 (Nobita) | Japanese boy, 10yo, round glasses, black hair parted in middle, yellow shirt, navy shorts |
-| Mentor | 哆啦A梦 (Doraemon) | Round blue robot cat, big white eyes, red nose, whiskers, white belly with 4D pocket, golden bell, no ears |
+| Mentor | 哆啦 A 梦 (Doraemon) | Round blue robot cat, big white eyes, red nose, whiskers, white belly with 4D pocket, golden bell, no ears |
 | Challenge | 胖虎 (Gian) | Stocky boy, rough features, small eyes, orange shirt |
 | Support | 静香 (Shizuka) | Cute girl, black short hair, pink dress, gentle expression |
 
-These are the canonical ohmsha-style characters. Do NOT create custom characters for ohmsha unless explicitly requested.
+Do NOT create custom characters for ohmsha unless explicitly requested.
 
-**After generation**:
-- If `skip_outline_review` is true → Skip Step 4, go directly to Step 5
-- If `skip_outline_review` is false → Continue to Step 4
+**After generation**: `skip_outline_review` true → Step 5; false → Step 4.
 
 ---
 
 ## Step 4: Review Outline (Conditional)
 
-**Skip this step** if user selected "No, generate directly" in Step 2.
-
-**Purpose**: User reviews and confirms storyboard + characters before generation.
+Only when `skip_outline_review` is false.
 
 **Display**:
 - Page count and structure
@@ -318,8 +277,6 @@ options:
 ---
 
 ## Step 5: Generate Prompts
-
-Create image generation prompts for all pages.
 
 **Style Reference Loading**:
 - Read `art-styles/{art}.md` for rendering guidelines
@@ -352,24 +309,19 @@ Art: [art style] | Tone: [tone] | Layout: [layout type]
 **Watermark Application** (if enabled in preferences):
 Add to each prompt:
 ```
-Include a subtle watermark "[content]" positioned at [position]
-with approximately [opacity*100]% visibility. The watermark should
+Include a subtle watermark "[content]" positioned at [position]. The watermark should
 be legible but not distracting from the comic panels and storytelling.
 Ensure watermark does not overlap speech bubbles or key action.
 ```
 Reference: `config/watermark-guide.md`
 
-**After generation**:
-- If `skip_prompt_review` is true → Skip Step 6, go directly to Step 7
-- If `skip_prompt_review` is false → Continue to Step 6
+**After generation**: `skip_prompt_review` true → Step 7; false → Step 6.
 
 ---
 
 ## Step 6: Review Prompts (Conditional)
 
-**Skip this step** if user selected "No, skip prompt review" in Step 2.
-
-**Purpose**: User reviews and confirms prompts before image generation.
+Only when `skip_prompt_review` is false.
 
 **Display prompt summary table**:
 
@@ -402,41 +354,50 @@ options:
 
 ## Step 7: Generate Images
 
-With confirmed prompts from Step 5/6:
+### 7.1 Generate Character Reference Sheet (conditional)
 
-### 7.1 Generate Character Reference Sheet (first)
+**When to generate**:
 
+| Condition | Action |
+|-----------|--------|
+| Multi-page comic with detailed/recurring characters | Generate character sheet (recommended) |
+| Preset with simplified characters (e.g., four-panel minimalist) | Skip — prompt descriptions are sufficient |
+| Single-page comic | Skip unless characters are complex |
+
+**When generating**:
 1. Use Reference Sheet Prompt from `characters/characters.md`
 2. **Backup rule**: If `characters/characters.png` exists, rename to `characters/characters-backup-YYYYMMDD-HHMMSS.png`
 3. Generate → `characters/characters.png`
-4. This ensures visual consistency for all subsequent pages
+4. **Compress** to reduce API payload size when used as `--ref`:
+   - `sips -s format jpeg -s formatOptions 80 characters.png --out characters-compressed.jpg` (macOS)
+   - Or: `pngquant --quality=65-80 characters.png -o characters-compressed.png`
 
 ### 7.2 Generate Comic Pages
 
-**CRITICAL: Character Reference is MANDATORY** for visual consistency across all pages.
+Read the image generation skill's SKILL.md, check whether it accepts reference images (`--ref`, `--reference`, etc.) and whether the character sheet exists, then pick a strategy:
 
-**Before generating any page**:
-1. Read the image generation skill's SKILL.md
-2. Check if it supports reference image input (`--ref`, `--reference`, etc.)
-3. Choose the appropriate strategy below
-
-**Character Reference Strategy**:
-
-| Skill Capability | Strategy | Action |
-|------------------|----------|--------|
-| Supports `--ref` | **Strategy A** | Pass `characters/characters.png` with EVERY page |
-| Does NOT support `--ref` | **Strategy B** | Prepend character descriptions to EVERY prompt |
+| Character Sheet | Skill Capability | Strategy |
+|-----------------|------------------|----------|
+| Exists | Supports `--ref` | **A**: Pass character sheet as `--ref` with every page |
+| Exists | No `--ref` support | **B**: Embed character descriptions in every prompt |
+| Skipped | — | **C**: Prompt file contains all descriptions inline |
 
 **Strategy A: Using `--ref` parameter** (e.g., baoyu-image-gen)
 
-```bash
-# Each page generation MUST include --ref
-npx -y bun ${SKILL_DIR}/../baoyu-image-gen/scripts/main.ts \
-  --promptfiles prompts/01-page-xxx.md \
-  --image 01-page-xxx.png \
-  --ar 3:4 \
-  --ref characters/characters.png
-```
+- Read the chosen image generation skill's `SKILL.md`
+- Invoke that installed skill via its documented interface, not by calling its scripts directly
+- For every page, use `prompts/01-page-xxx.md` as the prompt-file input
+- Save output to `01-page-xxx.png`
+- Use aspect ratio from storyboard (default `3:4`, preset may override)
+- Pass `characters/characters.png` (or compressed version) as `--ref`
+
+**`--ref` failure recovery**:
+If generation fails when using `--ref`:
+1. **Compress/convert** reference image:
+   - `sips -s format jpeg -s formatOptions 70 characters.png --out characters-compressed.jpg`
+   - Or reduce resolution: `sips -Z 1024 characters.png --out characters-small.png`
+2. **Retry** with compressed/converted image as `--ref`
+3. **If still fails**: Fall back to **Strategy C** — generate WITHOUT `--ref`, with character descriptions embedded in prompt text
 
 **Strategy B: Embedding character descriptions in prompt**
 
@@ -447,34 +408,37 @@ When skill does NOT support reference images, create combined prompt files:
 
 ## Character Reference (maintain consistency)
 [Copy relevant sections from characters/characters.md here]
-- 大雄: Japanese boy, round glasses, yellow shirt, navy shorts...
-- 哆啦A梦: Round blue robot cat, white belly, red nose, golden bell...
+- 大雄：Japanese boy, round glasses, yellow shirt, navy shorts...
+- 哆啦 A 梦：Round blue robot cat, white belly, red nose, golden bell...
 
 ## Page Content
 [Original page prompt here]
 ```
 
-**For each page (cover + pages)**:
-1. Read prompt from `prompts/NN-{cover|page}-[slug].md`
-2. **Backup rule**: If image file exists, rename to `NN-{cover|page}-[slug]-backup-YYYYMMDD-HHMMSS.png`
-3. Generate image using Strategy A or B (based on skill capability)
-4. Save to `NN-{cover|page}-[slug].png`
-5. Report progress after each generation: "Generated X/N: [page title]"
+**Strategy C: Prompt-only** (character sheet skipped or `--ref` failed): prompt file contains all character descriptions inline; no `--ref`.
 
-**Session Management**:
-If image generation skill supports `--sessionId`:
-1. Generate unique session ID: `comic-{topic-slug}-{timestamp}`
-2. Use same session ID for all pages
-3. Ensures visual consistency across generated images
+**Page batch generation (cover + pages)**:
+1. Build a page task list from selected saved prompts:
+   - `prompt_file`: `prompts/NN-{cover|page}-[slug].md`
+   - `output_file`: `NN-{cover|page}-[slug].png`
+   - `aspect_ratio`: from storyboard (default `3:4`; preset may override)
+   - `refs`: character sheet and verified direct user refs when Strategy A is active
+2. **Backup rule**: Before dispatching a task, if its image file exists, rename it to `NN-{cover|page}-[slug]-backup-YYYYMMDD-HHMMSS.png`.
+3. Dispatch tasks in batches:
+   - Native batch backend: send all eligible page tasks, or chunks of `generation_batch_size` if the backend has a practical limit.
+   - Runtime parallel calls: issue up to `generation_batch_size` image calls concurrently, then continue with the next chunk.
+   - Sequential fallback: process one page at a time.
+4. After each completed task, report: "Generated X/N: [page title]".
+5. On failure, retry the failed task once from the same saved prompt file. Keep successful outputs and continue.
+
+**Session Management**: if the image skill supports `--sessionId`, use one session ID `comic-{topic-slug}-{timestamp}` for all pages (visual consistency).
 
 ---
 
 ## Step 8: Merge to PDF
 
-After all images generated:
-
 ```bash
-npx -y bun ${SKILL_DIR}/scripts/merge-to-pdf.ts <comic-dir>
+${BUN_X} {baseDir}/scripts/merge-to-pdf.ts <comic-dir>
 ```
 
 Creates `{topic-slug}.pdf` with all pages as full-page images.
@@ -489,21 +453,9 @@ Title: [title] | Art: [art] | Tone: [tone] | Pages: [count] | Aspect: [ratio] | 
 Watermark: [enabled/disabled]
 Location: [path]
 ✓ analysis.md
-✓ characters.png
+✓ characters.png (if generated)
 ✓ 00-cover-[slug].png ... NN-page-[slug].png
 ✓ {topic-slug}.pdf
 ```
 
----
-
-## Page Modification
-
-| Action | Steps |
-|--------|-------|
-| **Edit** | Update prompt → Regenerate image → Regenerate PDF |
-| **Add** | Create prompt at position → Generate image → Renumber subsequent (NN+1) → Update storyboard → Regenerate PDF |
-| **Delete** | Remove files → Renumber subsequent (NN-1) → Update storyboard → Regenerate PDF |
-
-**File naming**: `NN-{cover|page}-[slug].png` (e.g., `03-page-enigma-machine.png`)
-- Slugs: kebab-case, unique, derived from content
-- Renumbering: Update NN prefix only, slugs unchanged
+Page add/edit/delete and file naming: see SKILL.md `## Page Modification`.

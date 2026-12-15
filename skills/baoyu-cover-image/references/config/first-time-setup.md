@@ -5,43 +5,15 @@ description: First-time setup flow for baoyu-cover-image preferences
 
 # First-Time Setup
 
-## Overview
+When no EXTEND.md is found, run this setup.
 
-When no EXTEND.md is found, guide user through preference setup.
+**⛔ BLOCKING**: complete it before ANY other workflow step — do not ask about reference images, content, or dimensions (type, palette, rendering), and do not start content analysis. Ask only these questions, save EXTEND.md, then continue.
 
-**⛔ BLOCKING OPERATION**: This setup MUST complete before ANY other workflow steps. Do NOT:
-- Ask about reference images
-- Ask about content/article
-- Ask about dimensions (type, palette, rendering)
-- Proceed to content analysis
-
-ONLY ask the questions in this setup flow, save EXTEND.md, then continue.
-
-## Setup Flow
-
-```
-No EXTEND.md found
-        │
-        ▼
-┌─────────────────────┐
-│ AskUserQuestion     │
-│ (all questions)     │
-└─────────────────────┘
-        │
-        ▼
-┌─────────────────────┐
-│ Create EXTEND.md    │
-└─────────────────────┘
-        │
-        ▼
-    Continue to Step 1
-```
+**Exception**: when the current request opts out of confirmation (`--quick`, "直接生成", "不用确认", "跳过确认", "按默认出图", or equivalent), skip this setup entirely — use built-in defaults (no watermark, dimensions auto-selected, independent output directory, language from content), do not prompt, and do not create EXTEND.md. The next interactive run without `--quick` triggers setup as usual.
 
 ## Questions
 
-**Language**: Use user's input language or saved language preference.
-
-Use AskUserQuestion with ALL questions in ONE call:
+Ask in the user's input language or saved language preference, with ALL questions in ONE AskUserQuestion call:
 
 ### Question 1: Watermark
 
@@ -188,15 +160,11 @@ default_aspect: [16:9/2.35:1/1:1/3:4]
 default_output_dir: [independent/same-dir/imgs-subdir]
 quick_mode: [true/false]
 language: null
+preferred_image_backend: auto
 custom_palettes: []
 ---
 ```
 
-## Modifying Preferences Later
+`preferred_image_backend: auto` is the baked-in default — setup does not ask about it.
 
-Users can edit EXTEND.md directly or run setup again:
-- Delete EXTEND.md to trigger setup
-- Edit YAML frontmatter for quick changes
-- Full schema: `preferences-schema.md`
-
-**EXTEND.md Supports**: Watermark | Preferred type | Preferred palette | Preferred rendering | Preferred text | Preferred mood | Default aspect ratio | Default output directory | Quick mode | Custom palette definitions | Language preference
+Later changes: `## Changing Preferences` in `SKILL.md`; full schema: `preferences-schema.md`.
